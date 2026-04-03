@@ -8,9 +8,9 @@ AccessModifierOffset: -4
 AlignAfterOpenBracket: DontAlign
 # AlignArrayOfStructures: None
 # AlignConsecutiveMacros: None
-AlignConsecutiveAssignments: true
+# AlignConsecutiveAssignments: true
 # AlignConsecutiveBitFields: None
-AlignConsecutiveDeclarations: true
+# AlignConsecutiveDeclarations: false
 # AlignEscapedNewlines: Right
 AlignOperands:   DontAlign
 AlignTrailingComments: false

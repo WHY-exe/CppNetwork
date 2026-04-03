@@ -12,7 +12,7 @@ std::string generateRandomString(int length) {
 	constexpr char const* CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
 	std::random_device rd;
-	std::mt19937	   generator(rd());
+	std::mt19937 generator(rd());
 
 	std::uniform_int_distribution<> distribution(0, strlen(CHARACTERS) - 1);
 
@@ -28,23 +28,23 @@ asio::awaitable<void> echo() {
 
 	using tcp = asio::ip::tcp;
 	try {
-		tcp::socket		   sock(executor);
+		tcp::socket sock(executor);
 		asio::steady_timer tm(executor);
-        co_await sock.async_connect({asio::ip::make_address("127.0.0.1"), 8015}, asio::use_awaitable);
-        auto localep = sock.local_endpoint();
+		co_await sock.async_connect({ asio::ip::make_address("127.0.0.1"), 8015 }, asio::use_awaitable);
+		auto localep = sock.local_endpoint();
 		while (true) {
 			const std::string strRandom = generateRandomString(24);
-			std::string		  strRecieve(24, '\0');
+			std::string strRecieve(24, '\0');
 			co_await asio::async_write(sock, asio::buffer(strRandom), asio::use_awaitable);
-            LOGI("local ep: {}:{}, write complete", localep.address().to_string(), localep.port());
+			LOGI("local ep: {}:{}, write complete", localep.address().to_string(), localep.port());
 			co_await asio::async_read(sock, asio::mutable_buffer(&strRecieve[0], 24), asio::use_awaitable);
 			if (strRecieve != strRandom) {
-                LOGW("local ep: {}:{}, string mismatch, original: {}, revieved: {}", localep.address().to_string(), localep.port(), strRandom, strRecieve);
+				LOGW("local ep: {}:{}, string mismatch, original: {}, revieved: {}", localep.address().to_string(), localep.port(), strRandom, strRecieve);
 			} else {
-                LOGI("local ep: {}:{}, string matched", localep.address().to_string(), localep.port());
-            }
-            tm.expires_after(std::chrono::seconds(3));
-            co_await tm.async_wait(asio::use_awaitable);
+				LOGI("local ep: {}:{}, string matched", localep.address().to_string(), localep.port());
+			}
+			tm.expires_after(std::chrono::seconds(3));
+			co_await tm.async_wait(asio::use_awaitable);
 		}
 
 	} catch (const std::exception& e) {
