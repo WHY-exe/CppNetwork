@@ -47,9 +47,7 @@ if (WIN32)
         # windows 下 dump_syms需要设置编码为 utf-8，并且将换行符替换为unix格式
         COMMAND chcp 65001
         COMMAND ${CMAKE_COMMAND} -E make_directory ${SYM_DIR}
-        COMMAND ${DUMP_SYMS_EXE} ./${PROJECT_NAME}.pdb > ${SYM_DIR}/${PROJECT_NAME}.sym
-        # git 默认安装dos2unix
-        # COMMAND dos2unix ${SYM_DIR}/${PROJECT_NAME}.sym
+        COMMAND ${DUMP_SYMS_EXE} "./${PROJECT_NAME}.pdb" > "${SYM_DIR}/${PROJECT_NAME}.sym"
         DEPENDS install
     )
 endif()
@@ -59,9 +57,9 @@ if (IOS)
         WORKING_DIRECTORY ${INSTALL_DIR}
         USES_TERMINAL
         COMMAND ${CMAKE_COMMAND} -E make_directory ${SYM_DIR}
-        COMMAND dsymutil ./lib${PROJECT_NAME}.dylib -o ./lib${PROJECT_NAME}.dylib.dSYM
-        COMMAND ${DUMP_SYMS_EXE} ./lib${PROJECT_NAME}.dylib.dSYM > ${SYM_DIR}/lib${PROJECT_NAME}.dylib.sym
-        COMMAND ${CMAKE_COMMAND} -E remove_directory ./lib${PROJECT_NAME}.dylib.dSYM
+        COMMAND dsymutil "./${PROJECT_NAME}" -o "./${PROJECT_NAME}.dSYM"
+        COMMAND ${DUMP_SYMS_EXE} "./${PROJECT_NAME}.dSYM" > "${SYM_DIR}/${PROJECT_NAME}.sym"
+        COMMAND ${CMAKE_COMMAND} -E remove_directory "./${PROJECT_NAME}.dSYM"
         DEPENDS install
     )
 
@@ -69,7 +67,7 @@ if (IOS)
         WORKING_DIRECTORY ${INSTALL_DIR}
         USES_TERMINAL
         COMMAND ${CMAKE_COMMAND} -E make_directory ${STRIP_DIR}
-        COMMAND strip -rSx lib${PROJECT_NAME}.dylib -o ${STRIP_DIR}/lib${PROJECT_NAME}.dylib
+        COMMAND ${CMAKE_STRIP} -rSx ${PROJECT_NAME} -o "${STRIP_DIR}/${PROJECT_NAME}"
         DEPENDS PackAllStaticLib DumpSymForBreakpad
     )
 
@@ -90,7 +88,7 @@ if (ANDROID)
         WORKING_DIRECTORY ${INSTALL_DIR}
         USES_TERMINAL
         COMMAND ${CMAKE_COMMAND} -E make_directory ${STRIP_DIR}
-        COMMAND ${STRIP_LOCALTION} -s lib${PROJECT_NAME}.so -o ${STRIP_DIR}/lib${PROJECT_NAME}.so
+        COMMAND ${CMAKE_STRIP} -s lib${PROJECT_NAME}.so -o ${STRIP_DIR}/lib${PROJECT_NAME}.so
         DEPENDS DumpSymForBreakpad)
 
 endif()
